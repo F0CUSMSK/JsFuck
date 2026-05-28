@@ -1,0 +1,27 @@
+{
+  "name": "jsfuck-tool",
+  "version": "1.0.0",
+  "description": "Encode and decode any string using only the 6 JSFuck characters: [ ] ( ) ! +",
+  "keywords": ["jsfuck", "encoder", "decoder", "obfuscation", "esoteric", "cli"],
+  "author": "helmi",
+  "license": "MIT",
+  "main": "src/jsfuck.js",
+  "bin": {
+    "jsfuck": "./bin/jsfuck.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "scripts": {
+    "test": "node test/test.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "test/"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/helmi/jsfuck-tool"
+  }
+}
