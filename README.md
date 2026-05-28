@@ -1,6 +1,6 @@
 # [!] JSFuck Tool
 
-> CLI tool to encode and decode any string using only **6 characters**: `[ ] ( ) ! +`
+> Encode and decode any string using only **6 characters**: `[ ] ( ) ! +`
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js >=16](https://img.shields.io/badge/node-%3E%3D16-brightgreen)](package.json)
@@ -13,18 +13,15 @@ JSFuck is an esoteric JavaScript subset that encodes any text using only the cha
 "hello" → (![]+[])[+!+[]]+(![]+[])[!+[]+!+[]+!+[]+!+[]]+(![]+[])[!+[]+!+[]]+...
 ```
 
-## Installation
+## Installation (CLI)
 
 ```bash
-# Clone the repo
 git clone https://github.com/helmi/jsfuck-tool
 cd jsfuck-tool
-
-# Install globally
 npm install -g .
 ```
 
-## Usage
+## CLI Usage
 
 ```bash
 # Encode a string
@@ -33,10 +30,8 @@ jsfuck encode "hello world"
 # Decode JSFuck back to the original
 jsfuck decode "[][(![]+[])...]"
 
-# Encode a file
+# Encode / decode a file
 jsfuck encode --file input.txt
-
-# Decode a file
 jsfuck decode --file encoded.js
 
 # Write output to a file
@@ -49,7 +44,7 @@ jsfuck encode "hello" --stats
 jsfuck --help
 ```
 
-### Options
+### CLI Options
 
 | Flag | Description |
 |------|-------------|
@@ -57,9 +52,22 @@ jsfuck --help
 | `decode` | Decode mode |
 | `-f, --file <path>` | Read input from file |
 | `-o, --output <path>` | Write output to file |
-| `-s, --stats` | Show input/output size and ratio |
+| `-s, --stats` | Show size statistics |
 | `-h, --help` | Show help menu |
 | `-v, --version` | Show version |
+
+## Web App
+
+Open `web/index.html` in any browser — no server required.
+
+**Features:**
+- Dark modern UI with syntax highlighting (`[]` blue, `()` purple, `!` orange, `+` green)
+- Encode / Decode / Copy / Clear buttons
+- Character counter and size ratio badge
+- Swap panels to decode what you just encoded
+- `Ctrl+Enter` to encode
+- 100% client-side — no data leaves your browser
+- Mobile responsive
 
 ## Programmatic API
 
@@ -67,7 +75,7 @@ jsfuck --help
 const { encode, decode } = require('jsfuck-tool');
 
 encode('Hello World');
-// → string containing only []()!+
+// → string using only []()!+
 
 decode(encode('Hello World'));
 // → "Hello World"
@@ -75,7 +83,7 @@ decode(encode('Hello World'));
 
 ## How it works
 
-The encoder bootstraps a full character set using JavaScript type coercions:
+The encoder bootstraps a character set using JavaScript type coercions:
 
 | Expression | Value |
 |------------|-------|
@@ -88,24 +96,33 @@ The encoder bootstraps a full character set using JavaScript type coercions:
 | `[][[]]+[]` | `"undefined"` |
 | `[]['entries']()+[]` | `"[object Array Iterator]"` |
 
-From these building blocks, characters are extracted by index, enough to construct the `constructor` and `toString` property keys — which unlock the `String` constructor and base-36 digit conversion. Any remaining Unicode character is encoded via `String.fromCharCode`.
-
-Output uses **only** `[ ] ( ) ! +` — verified by the test suite.
+From these, individual characters are extracted by index — enough to build the `constructor` and `toString` property keys, which unlock the `String` constructor and base-36 digit conversion. Any remaining Unicode character falls back to `String.fromCharCode`. Output is verified to contain **only** `[ ] ( ) ! +`.
 
 ## Project Structure
 
 ```
 jsfuck-tool/
 ├── bin/
-│   └── jsfuck.js     CLI entry point
+│   └── jsfuck.js           CLI entry point
 ├── src/
-│   └── jsfuck.js     Core encoder/decoder (zero dependencies)
+│   └── jsfuck.js           Core encoder/decoder (zero dependencies)
+├── web/
+│   ├── index.html          Web application
+│   ├── style.css
+│   ├── app.js
+│   └── jsfuck-browser.js   Browser bundle (generated)
+├── scripts/
+│   └── build-browser.js    Regenerates the browser bundle
 ├── test/
-│   └── test.js       26 test cases
+│   └── test.js             26 test cases
 ├── package.json
 ├── LICENSE
 └── README.md
 ```
+
+## Screenshots
+
+_Add screenshots of the web app here._
 
 ## Contributing
 

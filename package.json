@@ -13,12 +13,16 @@
     "node": ">=16"
   },
   "scripts": {
-    "test": "node test/test.js"
+    "test": "node test/test.js",
+    "build:web": "node scripts/build-browser.js",
+    "start:web": "npx serve web"
   },
   "files": [
     "bin/",
     "src/",
-    "test/"
+    "web/",
+    "test/",
+    "scripts/"
   ],
   "repository": {
     "type": "git",

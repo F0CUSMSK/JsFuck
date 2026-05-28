@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSFuck — Encoder / Decoder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <span class="logo-bracket">[</span
+      ><span class="logo-bang">!</span
+      ><span class="logo-bracket">]</span>
+      <span class="logo-text">JSFuck</span>
+    </div>
+    <p class="tagline">Encode &amp; decode using only <code>[ ] ( ) ! +</code></p>
+  </header>
+
+  <main>
+    <div class="panels">
+      <!-- INPUT panel -->
+      <section class="panel" id="input-panel">
+        <div class="panel-header">
+          <span class="panel-title">INPUT</span>
+          <span class="char-count" id="input-count">0 chars</span>
+        </div>
+        <textarea
+          id="input"
+          placeholder="Type or paste your text here…"
+          spellcheck="false"
+          autocomplete="off"
+        ></textarea>
+        <div class="panel-actions">
+          <button class="btn btn-primary" id="btn-encode">&#x2192; Encode</button>
+          <button class="btn btn-secondary" id="btn-decode">&#x2190; Decode</button>
+          <button class="btn btn-ghost" id="btn-clear-in">Clear</button>
+        </div>
+      </section>
+
+      <!-- Swap button -->
+      <div class="swap-col">
+        <button class="btn-swap" id="btn-swap" title="Swap panels">&#x21C6;</button>
+      </div>
+
+      <!-- OUTPUT panel -->
+      <section class="panel" id="output-panel">
+        <div class="panel-header">
+          <span class="panel-title">OUTPUT</span>
+          <span class="char-count" id="output-count">0 chars</span>
+        </div>
+        <div class="output-wrapper">
+          <pre id="output-pre"><code id="output" class="output-placeholder">Output will appear here…</code></pre>
+        </div>
+        <div class="panel-actions">
+          <button class="btn btn-primary" id="btn-copy">&#x2398; Copy</button>
+          <button class="btn btn-ghost"   id="btn-clear-out">Clear</button>
+          <span class="ratio-badge" id="ratio-badge" style="display:none"></span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Status bar -->
+    <div class="status-bar" id="status-bar" style="display:none">
+      <span id="status-msg"></span>
+    </div>
+  </main>
+
+  <footer>
+    <p>
+      100% client-side &mdash; no data leaves your browser &middot;
+      <a href="https://github.com/aemkei/jsfuck" target="_blank" rel="noopener">JSFuck spec</a>
+    </p>
+  </footer>
+
+  <script src="jsfuck-browser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
