@@ -73,6 +73,17 @@
     </p>
   </footer>
 
+  <!-- Sandboxed iframe for safe JSFuck evaluation.
+       allow-scripts: lets JS run inside it.
+       No allow-modals: alert/confirm/prompt are silently blocked.
+       No allow-same-origin: iframe cannot touch the parent DOM. -->
+  <iframe id="jsfuck-sandbox"
+          src="sandbox.html"
+          sandbox="allow-scripts"
+          style="display:none;width:0;height:0;border:none"
+          title="JSFuck evaluation sandbox">
+  </iframe>
+
   <script src="jsfuck-browser.js"></script>
   <script src="app.js"></script>
 </body>

@@ -15,6 +15,48 @@ const btnClearIn = document.getElementById('btn-clear-in');
 const btnClearOut= document.getElementById('btn-clear-out');
 const btnSwap    = document.getElementById('btn-swap');
 
+// ── Sandboxed decoder ─────────────────────────────────────────────────────────
+// Evaluation happens inside a sandboxed iframe (sandbox.html) that:
+//   - has allow-scripts but NOT allow-modals → alert/confirm/prompt are silently blocked
+//   - has NO allow-same-origin → iframe cannot access parent DOM, cookies, or localStorage
+// This prevents any malicious JSFuck payload from affecting the parent page.
+
+const sandboxFrame = document.getElementById('jsfuck-sandbox');
+let   sandboxReady = false;
+const pendingDecodes = new Map(); // id → { resolve, reject, timer }
+let   decodeIdCounter = 0;
+
+sandboxFrame.addEventListener('load', () => { sandboxReady = true; });
+
+window.addEventListener('message', (e) => {
+  // Only accept messages from our sandbox iframe
+  if (e.source !== sandboxFrame.contentWindow) return;
+  const { id, result, error } = e.data || {};
+  const pending = pendingDecodes.get(id);
+  if (!pending) return;
+  clearTimeout(pending.timer);
+  pendingDecodes.delete(id);
+  if (error !== undefined) pending.reject(new Error(error));
+  else                     pending.resolve(result);
+});
+
+function sandboxDecode(code) {
+  return new Promise((resolve, reject) => {
+    if (!sandboxReady) {
+      reject(new Error('Sandbox not ready yet — please try again in a moment.')); return;
+    }
+    const id = ++decodeIdCounter;
+    const timer = setTimeout(() => {
+      pendingDecodes.delete(id);
+      reject(new Error('Decode timed out (5 s).'));
+    }, 5000);
+    pendingDecodes.set(id, { resolve, reject, timer });
+    sandboxFrame.contentWindow.postMessage({ id, code }, '*');
+  });
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
 function formatCount(n) {
   return n.toLocaleString() + (n === 1 ? ' char' : ' chars');
 }
@@ -58,9 +100,18 @@ function updateRatio(input, output) {
   ratioBadge.style.display = '';
 }
 
+function setLoading(on) {
+  btnDecode.disabled = on;
+  btnDecode.textContent = on ? '⏳ Decoding…' : '← Decode';
+}
+
+// ── Input counter ─────────────────────────────────────────────────────────────
+
 inputEl.addEventListener('input', () => {
   inputCount.textContent = formatCount(inputEl.value.length);
 });
+
+// ── Encode ────────────────────────────────────────────────────────────────────
 
 btnEncode.addEventListener('click', () => {
   const input = inputEl.value;
@@ -75,18 +126,25 @@ btnEncode.addEventListener('click', () => {
   }
 });
 
-btnDecode.addEventListener('click', () => {
+// ── Decode (via sandboxed iframe) ─────────────────────────────────────────────
+
+btnDecode.addEventListener('click', async () => {
   const input = inputEl.value.trim();
   if (!input) { showStatus('Please enter JSFuck code to decode.', 'info'); return; }
+  setLoading(true);
   try {
-    const result = JSFuck.decode(input);
+    const result = await sandboxDecode(input);
     setOutput(result, false);
     ratioBadge.style.display = 'none';
     showStatus(`Decoded successfully (${formatCount(result.length)})`, 'ok');
   } catch (e) {
     showStatus('Decode error: ' + e.message, 'err');
+  } finally {
+    setLoading(false);
   }
 });
+
+// ── Copy ──────────────────────────────────────────────────────────────────────
 
 btnCopy.addEventListener('click', () => {
   const text = outputEl.textContent;
@@ -106,6 +164,8 @@ btnCopy.addEventListener('click', () => {
   });
 });
 
+// ── Clear ─────────────────────────────────────────────────────────────────────
+
 btnClearIn.addEventListener('click', () => {
   inputEl.value = '';
   inputCount.textContent = '0 chars';
@@ -117,6 +177,8 @@ btnClearOut.addEventListener('click', () => {
   statusBar.style.display = 'none';
 });
 
+// ── Swap ──────────────────────────────────────────────────────────────────────
+
 btnSwap.addEventListener('click', () => {
   const outText = outputEl.textContent;
   if (outText && outText !== 'Output will appear here…') {
@@ -125,6 +187,8 @@ btnSwap.addEventListener('click', () => {
     setOutput('', false);
   }
 });
+
+// ── Ctrl+Enter to encode ──────────────────────────────────────────────────────
 
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {

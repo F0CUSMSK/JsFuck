@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body>
+<script src="jsfuck-browser.js"></script>
+<script>
+window.addEventListener('message', function(e) {
+  var code = e.data && e.data.code;
+  var id   = e.data && e.data.id;
+  if (typeof code !== 'string') return;
+
+  // Validate: only JSFuck chars allowed
+  if (!/^[\[\]()+!\s]*$/.test(code.trim())) {
+    e.source.postMessage({ id: id, error: 'Input contains non-JSFuck characters. Only [ ] ( ) ! + are allowed.' }, '*');
+    return;
+  }
+
+  try {
+    var result = (new Function('return ' + code.trim()))();
+    e.source.postMessage({ id: id, result: String(result) }, '*');
+  } catch(err) {
+    e.source.postMessage({ id: id, error: 'Decode failed: ' + err.message }, '*');
+  }
+});
+</script>
+</body>
+</html>
