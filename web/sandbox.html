@@ -16,8 +16,36 @@ window.addEventListener('message', function(e) {
   }
 
   try {
+    // Pass 1: standard eval — works when JSFuck directly produces a string value
     var result = (new Function('return ' + code.trim()))();
-    e.source.postMessage({ id: id, result: String(result) }, '*');
+    var str = String(result);
+
+    // Pass 2: result is a String.fromCharCode(...) text expression from another encoder
+    if (/^\s*String\.fromCharCode\s*\(/.test(str)) {
+      try { str = String((new Function('return ' + str))()); } catch(e2) {}
+    }
+
+    // Pass 3: result is still "undefined" because the inner Function body had no
+    // return (e.g. Function("String.fromCharCode(102,...)")() returns undefined).
+    // Re-run and intercept String.fromCharCode to capture the payload directly.
+    if (str === 'undefined') {
+      var _origFCC = String.fromCharCode;
+      var _best = null;
+      String.fromCharCode = function() {
+        var r = _origFCC.apply(String, arguments);
+        // JSFuck internals call fromCharCode one char at a time (1 arg).
+        // The actual payload uses multiple args — capture the longest such result.
+        if (arguments.length > 1 && (!_best || r.length > _best.length)) {
+          _best = r;
+        }
+        return r;
+      };
+      try { (new Function(code.trim()))(); } catch(e3) {}
+      String.fromCharCode = _origFCC;
+      if (_best) str = _best;
+    }
+
+    e.source.postMessage({ id: id, result: str }, '*');
   } catch(err) {
     e.source.postMessage({ id: id, error: 'Decode failed: ' + err.message }, '*');
   }
